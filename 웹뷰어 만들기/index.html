@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1424">
+  <title>신라의 토우, 다시 깨어나다</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap");
+
+    :root {
+      color-scheme: dark;
+      --navy: #091321;
+      --navy-2: #101d30;
+      --wine: #4b2029;
+      --gold: #d8b56a;
+      --gold-soft: #f1d99d;
+      --ivory: #f7f0df;
+      --muted: #aeb5bd;
+      --line: rgba(216, 181, 106, .25);
+      --panel: rgba(14, 27, 45, .86);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ivory);
+      background:
+        radial-gradient(circle at 74% 22%, rgba(117, 55, 49, .23), transparent 32%),
+        radial-gradient(circle at 12% 82%, rgba(38, 66, 92, .28), transparent 35%),
+        var(--navy);
+      font-family: "Noto Sans KR", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      padding: 0 clamp(22px, 4vw, 68px);
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 16, 28, .82);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      font-family: "Noto Serif KR", serif;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--gold);
+      border-radius: 50% 50% 48% 52%;
+      box-shadow: inset 0 0 0 6px var(--navy), inset 0 0 0 7px rgba(216,181,106,.55);
+      transform: rotate(28deg);
+    }
+
+    .header-note {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .14em;
+    }
+
+    .exhibition {
+      display: grid;
+      grid-template-columns: 240px minmax(420px, 1.3fr) minmax(330px, .82fr);
+      width: min(1800px, calc(100% - 64px));
+      min-height: calc(100vh - 116px);
+      margin: 0 auto;
+      padding: 36px 0 42px;
+      gap: 24px;
+    }
+
+    .collection {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 8px 8px 8px 0;
+    }
+
+    .section-label {
+      margin: 0 0 9px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .collection h1 {
+      margin: 0 0 13px;
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(25px, 2.1vw, 36px);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -.05em;
+    }
+
+    .intro {
+      margin: 0 0 30px;
+      color: var(--muted);
+      font-family: "Noto Serif KR", serif;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .artifact-list {
+      display: grid;
+      gap: 9px;
+      margin-top: auto;
+    }
+
+    .artifact-button {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 11px;
+      align-items: center;
+      width: 100%;
+      min-height: 68px;
+      padding: 9px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: #aeb5bd;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: .22s ease;
+    }
+
+    .artifact-button:hover {
+      color: var(--ivory);
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .artifact-button[aria-selected="true"] {
+      color: var(--ivory);
+      border-color: var(--line);
+      background: linear-gradient(110deg, rgba(94, 47, 44, .52), rgba(18, 34, 54, .72));
+    }
+
+    .artifact-number {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(216,181,106,.45);
+      border-radius: 50%;
+      place-items: center;
+      color: var(--gold-soft);
+      font-family: "Noto Serif KR", serif;
+      font-size: 11px;
+    }
+
+    .artifact-button strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .artifact-button small {
+      color: #7f8995;
+      font-size: 10px;
+    }
+
+    .viewer-stage {
+      position: relative;
+      min-height: 650px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 3px 34px 3px 34px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(129, 101, 78, .2), transparent 29%),
+        linear-gradient(150deg, #142237, #080f1b 72%);
+      box-shadow: 0 28px 70px rgba(0,0,0,.28);
+    }
+
+    .viewer-stage::before,
+    .viewer-stage::after {
+      position: absolute;
+      z-index: 2;
+      width: 70px;
+      height: 70px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .viewer-stage::before {
+      top: 14px;
+      left: 14px;
+      border-top: 1px solid var(--gold);
+      border-left: 1px solid var(--gold);
+    }
+
+    .viewer-stage::after {
+      right: 14px;
+      bottom: 14px;
+      border-right: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      min-height: 650px;
+      --poster-color: transparent;
+      --progress-bar-color: var(--gold);
+      --progress-bar-height: 2px;
+      background: transparent;
+    }
+
+    .model-caption {
+      position: absolute;
+      top: 30px;
+      left: 34px;
+      z-index: 4;
+      color: var(--gold-soft);
+      font-family: "Noto Serif KR", serif;
+      font-size: 12px;
+      letter-spacing: .12em;
+      pointer-events: none;
+    }
+
+    .model-tools {
+      position: absolute;
+      z-index: 5;
+      bottom: 29px;
+      left: 50%;
+      display: flex;
+      gap: 5px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(7, 16, 28, .78);
+      backdrop-filter: blur(14px);
+      transform: translateX(-50%);
+    }
+
+    .model-tools button {
+      min-height: 37px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      color: #c7c9c8;
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .model-tools button:hover { color: white; background: rgba(255,255,255,.08); }
+    .model-tools button[aria-pressed="true"] { color: #15120b; background: var(--gold); }
+
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 3;
+      color: var(--gold-soft);
+      font-family: "Noto Serif KR", serif;
+      font-size: 12px;
+      letter-spacing: .12em;
+      transform: translate(-50%, -50%);
+      transition: opacity .4s;
+      pointer-events: none;
+    }
+
+    .loading.done { opacity: 0; }
+
+    .story-panel {
+      min-width: 0;
+      padding: 30px 28px 24px;
+      border-top: 1px solid var(--gold);
+      background: linear-gradient(180deg, rgba(22, 34, 52, .72), rgba(10, 20, 34, .3));
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+
+    .type {
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--gold-soft);
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+
+    .counter { color: #7f8995; font-size: 11px; }
+
+    .story-panel h2 {
+      margin: 0 0 11px;
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(25px, 2.3vw, 38px);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -.05em;
+    }
+
+    .shape {
+      margin: 0 0 34px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .story-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 17px;
+      color: var(--gold);
+      font-family: "Noto Serif KR", serif;
+      font-size: 15px;
+    }
+
+    .story-title::before {
+      width: 22px;
+      height: 1px;
+      background: var(--gold);
+      content: "";
+    }
+
+    .points {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .points li {
+      position: relative;
+      padding: 0 0 17px 18px;
+      color: #d5d5d0;
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px;
+      line-height: 1.85;
+    }
+
+    .points li::before {
+      position: absolute;
+      top: .78em;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .think {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid rgba(216,181,106,.17);
+      background: rgba(75, 32, 41, .22);
+    }
+
+    .think strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold-soft);
+      font-size: 11px;
+      letter-spacing: .12em;
+    }
+
+    .think p {
+      margin: 0;
+      color: #afb5ba;
+      font-family: "Noto Serif KR", serif;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    @media (max-width: 1180px) {
+      .exhibition {
+        grid-template-columns: 190px minmax(420px, 1fr);
+        width: min(100% - 40px, 1100px);
+      }
+      .story-panel { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 760px) {
+      .site-header { min-height: 64px; }
+      .header-note { display: none; }
+      .exhibition { display: block; width: calc(100% - 28px); padding-top: 24px; }
+      .collection { padding: 0 0 20px; }
+      .intro { margin-bottom: 18px; }
+      .artifact-list { grid-template-columns: 1fr 1fr; }
+      .viewer-stage, model-viewer { min-height: 520px; }
+      .story-panel { margin-top: 24px; padding: 25px 18px; }
+    }
+
+    @media (max-width: 440px) {
+      .artifact-list { grid-template-columns: 1fr; }
+      .viewer-stage, model-viewer { min-height: 440px; }
+      .model-tools button { padding: 0 9px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>신라 디지털 전시</div>
+    <div class="header-note">SILLA CLAY FIGURINES · INTERACTIVE ARCHIVE</div>
+  </header>
+
+  <main class="exhibition">
+    <section class="collection" aria-labelledby="exhibition-title">
+      <p class="section-label">Digital Exhibition</p>
+      <h1 id="exhibition-title">신라의 토우,<br>다시 깨어나다</h1>
+      <p class="intro">천오백 년 전, 흙으로 빚은 작은 생명들이 다시 눈을 뜹니다. 신라 사람들의 웃음과 두려움, 소망이 담긴 토우의 세계로 초대합니다.</p>
+
+      <nav class="artifact-list" aria-label="전시 유물 선택">
+        <button class="artifact-button" data-index="0" aria-selected="true">
+          <span class="artifact-number">01</span><span><strong>사람모양 Ⅰ</strong><small>인물모양 토우</small></span>
+        </button>
+        <button class="artifact-button" data-index="1" aria-selected="false">
+          <span class="artifact-number">02</span><span><strong>사람모양 Ⅱ</strong><small>인물모양 토우</small></span>
+        </button>
+        <button class="artifact-button" data-index="2" aria-selected="false">
+          <span class="artifact-number">03</span><span><strong>개</strong><small>동물모양 토우</small></span>
+        </button>
+        <button class="artifact-button" data-index="3" aria-selected="false">
+          <span class="artifact-number">04</span><span><strong>토끼</strong><small>동물모양 토우</small></span>
+        </button>
+      </nav>
+    </section>
+
+    <section class="viewer-stage" id="viewer-stage" aria-label="3D 유물 감상">
+      <span class="model-caption" id="model-caption">01 · 사람모양 토우</span>
+      <span class="loading" id="loading">유물을 깨우는 중…</span>
+      <model-viewer
+        id="model"
+        src="./models/person-1.glb"
+        alt="신라 사람모양 토우 3D 모델"
+        camera-controls
+        touch-action="pan-y"
+        environment-image="neutral"
+        exposure="1.1"
+        shadow-intensity="1.2"
+        shadow-softness=".8"
+        interaction-prompt="auto"
+        loading="eager">
+      </model-viewer>
+      <div class="model-tools">
+        <button id="rotate" type="button" aria-pressed="false">자동 회전</button>
+        <button id="reset" type="button">시점 초기화</button>
+        <button id="light" type="button" aria-pressed="false">밝게 보기</button>
+        <button id="fullscreen" type="button">전체 화면</button>
+      </div>
+    </section>
+
+    <article class="story-panel" aria-live="polite">
+      <div class="meta">
+        <span class="type" id="type">인물모양 토우</span>
+        <span class="counter" id="counter">01 / 04</span>
+      </div>
+      <h2 id="title">인물모양 토우<br>사람모양 Ⅰ</h2>
+      <p class="shape" id="shape">두 팔과 두 다리를 지닌 인물상</p>
+      <h3 class="story-title">감상 포인트</h3>
+      <ul class="points" id="points"></ul>
+      <aside class="think">
+        <strong>함께 생각해보기</strong>
+        <p id="question">사실적인 묘사가 아닌 간결한 형태만으로 존재감을 표현한 신라 토우는 오늘날의 캐릭터 디자인과 어떤 점이 닮았을까요?</p>
+      </aside>
+    </article>
+  </main>
+
+  <script>
+    const artifacts = [
+      {
+        model: "./models/person-1.glb",
+        caption: "01 · 사람모양 토우",
+        type: "인물모양 토우",
+        title: "인물모양 토우<br>사람모양 Ⅰ",
+        shape: "두 팔과 두 다리를 지닌 인물상",
+        alt: "신라 사람모양 토우 첫 번째 3D 모델",
+        points: [
+          "세부 묘사보다 몸짓과 자세만으로 사람의 존재감을 표현한 것이 신라 토우의 큰 특징입니다.",
+          "화려한 장식 없이도 흙 한 줌으로 사람의 형상을 빚어낸 소박하면서 힘있는 조형미를 살펴보세요.",
+          "자세를 자유롭게 돌려보며 이 인물이 어떤 순간을 표현하고 있을지 상상해보세요."
+        ],
+        question: "이 인물은 어떤 순간을 표현하고 있을까요? 표정 대신 몸짓으로 감정을 읽어보세요."
+      },
+      {
+        model: "./models/person-2.glb",
+        caption: "02 · 사람모양 토우",
+        type: "인물모양 토우",
+        title: "인물모양 토우<br>사람모양 Ⅱ",
+        shape: "두 팔과 두 다리를 지닌 인물상",
+        alt: "신라 사람모양 토우 두 번째 3D 모델",
+        points: [
+          "첫 번째 인물상과 비교하며 몸의 비례와 자세에서 나타나는 미묘한 차이를 찾아보세요.",
+          "특정 개인의 초상이 아니라 삶의 한 장면이나 감정을 상징적으로 표현했다는 점에 주목해보세요.",
+          "두 인물상을 번갈아 감상하면 신라 인물 토우만의 조형 언어가 더 잘 보입니다."
+        ],
+        question: "두 사람모양 토우는 어떤 관계였을까요? 서로 다른 몸짓에서 이야기를 만들어보세요."
+      },
+      {
+        model: "./models/dog.glb",
+        caption: "03 · 개모양 토우",
+        type: "동물모양 토우",
+        title: "동물모양 토우<br>개",
+        shape: "네 다리로 서 있는 개의 모습",
+        alt: "신라 개모양 토우 3D 모델",
+        points: [
+          "신라 사람들에게 개는 집을 지키고 사람과 함께 살아가는 친숙한 동물이었습니다.",
+          "사실적인 묘사보다 특징적인 자세와 실루엣으로 표현한 생동감을 살펴보세요.",
+          "무덤에 함께 묻힌 동물 토우에는 죽은 이를 지켜주길 바라는 마음이 담겼다고 해석됩니다."
+        ],
+        question: "신라 사람들은 왜 사람뿐 아니라 동물 토우도 무덤에 함께 묻었을까요?"
+      },
+      {
+        model: "./models/rabbit.glb",
+        caption: "04 · 토끼모양 토우",
+        type: "동물모양 토우",
+        title: "동물모양 토우<br>토끼",
+        shape: "긴 귀가 특징적인 토끼의 모습",
+        alt: "신라 토끼모양 토우 3D 모델",
+        points: [
+          "쫑긋 솟은 귀 표현만으로 토끼임을 알아볼 수 있게 만든 간결한 조형 감각을 감상해보세요.",
+          "토끼는 다산과 번영을 상징하는 동물로 여겨져 토우의 소재로 즐겨 사용됐습니다.",
+          "개모양 토우와 비교하며 신라 장인이 동물마다 다른 특징을 어떻게 포착했는지 찾아보세요."
+        ],
+        question: "내가 신라의 도공이라면 나와 함께할 토우로 어떤 동물을 만들고 싶은가요?"
+      }
+    ];
+
+    const model = document.querySelector("#model");
+    const loading = document.querySelector("#loading");
+    const buttons = [...document.querySelectorAll(".artifact-button")];
+
+    function selectArtifact(index) {
+      const item = artifacts[index];
+      loading.classList.remove("done");
+      model.src = item.model;
+      model.alt = item.alt;
+      document.querySelector("#model-caption").textContent = item.caption;
+      document.querySelector("#type").textContent = item.type;
+      document.querySelector("#counter").textContent = `${String(index + 1).padStart(2, "0")} / 04`;
+      document.querySelector("#title").innerHTML = item.title;
+      document.querySelector("#shape").textContent = item.shape;
+      document.querySelector("#question").textContent = item.question;
+      document.querySelector("#points").innerHTML = item.points.map(point => `<li>${point}</li>`).join("");
+      buttons.forEach((button, buttonIndex) =>
+        button.setAttribute("aria-selected", String(buttonIndex === index))
+      );
+    }
+
+    buttons.forEach(button =>
+      button.addEventListener("click", () => selectArtifact(Number(button.dataset.index)))
+    );
+
+    model.addEventListener("load", () => loading.classList.add("done"));
+
+    const rotate = document.querySelector("#rotate");
+    rotate.addEventListener("click", () => {
+      model.autoRotate = !model.autoRotate;
+      rotate.setAttribute("aria-pressed", String(model.autoRotate));
+    });
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      model.cameraOrbit = "auto auto auto";
+      model.cameraTarget = "auto auto auto";
+      model.fieldOfView = "auto";
+      model.jumpCameraToGoal();
+    });
+
+    const light = document.querySelector("#light");
+    light.addEventListener("click", () => {
+      const active = light.getAttribute("aria-pressed") !== "true";
+      model.exposure = active ? 1.55 : 1.1;
+      model.shadowIntensity = active ? .7 : 1.2;
+      light.setAttribute("aria-pressed", String(active));
+    });
+
+    document.querySelector("#fullscreen").addEventListener("click", async () => {
+      const stage = document.querySelector("#viewer-stage");
+      if (!document.fullscreenElement) await stage.requestFullscreen();
+      else await document.exitFullscreen();
+    });
+
+    selectArtifact(0);
+  </script>
+</body>
+</html>
